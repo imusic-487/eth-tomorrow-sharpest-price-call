@@ -26,12 +26,19 @@ def main() -> None:
     if "\n" in text:
         raise SystemExit("entry must be a single line of text")
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    targets = [os.path.join(script_dir, "output", "entry.txt")]
-    if os.path.isdir("/output"):
-        targets.append("/output/entry.txt")
-    for path in targets:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        with open(os.path.join(output_dir, "entry.txt"), "w",
+                  encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    except OSError:
+        # Grader runs with /bot read-only; /output is the writable target.
+        # Fall back to the repo-relative path only if the primary write fails
+        # (e.g. a local run where /output is not writable).
+        fallback = os.path.join(script_dir, "output", "entry.txt")
+        os.makedirs(os.path.dirname(fallback), exist_ok=True)
+        with open(fallback, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
 
 
